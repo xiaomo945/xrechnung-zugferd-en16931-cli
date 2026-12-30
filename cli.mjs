@@ -6,9 +6,11 @@ import { fileURLToPath } from 'node:url';
 export const LIVE_VALIDATE_API_URL = 'https://einvoice-api.tryouraitools.com/v1/validate/peppol-en16931';
 export const DE_ERECHNUNG_GUIDE_URL = 'https://einvoice-api.tryouraitools.com/de-erechnung-2027/?utm_source=github&utm_campaign=de2027';
 export const WEB_VALIDATOR_URL = 'https://tryouraitools.com/tools/peppol-en16931-xml-validator/?utm_source=github&utm_campaign=de2027';
+export const GO_SOLO_URL = 'https://einvoice-api.tryouraitools.com/go/solo?tool=xrechnung-cli';
+export const GO_TEAM_URL = 'https://einvoice-api.tryouraitools.com/go/team?tool=xrechnung-cli';
 export const CREEM_STARTER_PASS_9_URL = 'https://www.creem.io/product/prod_2yrRHr0OZdowtBmDmryynL';
-export const CREEM_PRO_49_URL = 'https://www.creem.io/product/prod_7O6FEwgIIW0GwdAYcWuif2';
 export const KEY_CLAIM_URL = 'https://einvoice-api.tryouraitools.com/claim';
+export const PASS_SCOPE_NOTE = 'Scope: $9 30d Solo (1,000 checks) & $49 90d Team (5 devs, 15,000 shared checks, zero auto-renew) unlock 5 Track B KV gateways (incl. einvoice-api.tryouraitools.com); excludes eu-trade-api.tryouraitools.com.';
 
 export function isEinvoiceXml(xmlText) {
   return /<(?:[A-Za-z0-9_-]+:)?(?:Invoice|CreditNote|CrossIndustryInvoice)\b/i.test(String(xmlText || ''));
@@ -191,7 +193,14 @@ export async function validateXmlRemote(xmlText, { apiKey = '', fetchImpl = fetc
       ok: false,
       quotaExceeded: true,
       status: res.status,
-      message: data.message || `Free daily sandbox quota reached (3/day). Unlock 1,000 live EN 16931 validations for $9 (30-Day Starter Pass): ${CREEM_STARTER_PASS_9_URL}`,
+      upgrade_url: GO_SOLO_URL,
+      team_url: GO_TEAM_URL,
+      message: data.message || [
+        `[Unlock 1,000 Checks ($9 One-Time, Zero Auto-Renew)](${GO_SOLO_URL})`,
+        'Free quota reached: 2 free calls/day per IP. Quota resets daily at 00:00 UTC.',
+        `$9 30d Solo Pass (1,000 checks) | [$49 90d Team Pass (5 devs, 15,000 shared checks, zero auto-renew)](${GO_TEAM_URL}) | [Claim key](${KEY_CLAIM_URL})`,
+        PASS_SCOPE_NOTE,
+      ].join('\n'),
     };
   }
   if (!res.ok && res.status !== 422) {
@@ -228,7 +237,10 @@ export async function runCli(argv, { fetchImpl = fetch, apiKey = process.env.EIN
         'Checks German XRechnung 3.0, ZUGFeRD & EN 16931 rules locally:',
         '  BR-CO-09 (VAT prefix), BR-CO-15 (tax totals), BR-DE-6/7 (contact), BT-10 (Leitweg-ID), ZUGFeRD Minimum block',
         `Germany 2027 Guide: ${DE_ERECHNUNG_GUIDE_URL}`,
-        `30-Day Starter Pass ($9 / 1,000 live checks): ${CREEM_STARTER_PASS_9_URL}`,
+        `Browser Validator: ${WEB_VALIDATOR_URL}`,
+        `[Unlock 1,000 Checks ($9 One-Time, Zero Auto-Renew)](${GO_SOLO_URL})`,
+        `[Team 90d Pass - 5 Devs, 15,000 Shared ($49 One-Time, Zero Auto-Renew)](${GO_TEAM_URL})`,
+        PASS_SCOPE_NOTE,
       ].join('\n'),
     };
   }
@@ -249,7 +261,19 @@ export async function runCli(argv, { fetchImpl = fetch, apiKey = process.env.EIN
   if (opts.json) {
     return {
       exitCode: passed ? 0 : 1,
-      output: JSON.stringify({ local, remote, links: { guide: DE_ERECHNUNG_GUIDE_URL, starterPass9: CREEM_STARTER_PASS_9_URL } }, null, 2),
+      output: JSON.stringify({
+        local,
+        remote,
+        links: {
+          guide: DE_ERECHNUNG_GUIDE_URL,
+          webValidator: WEB_VALIDATOR_URL,
+          upgrade_url: GO_SOLO_URL,
+          team_url: GO_TEAM_URL,
+          claim: KEY_CLAIM_URL,
+          starterPass9: CREEM_STARTER_PASS_9_URL,
+          scope: PASS_SCOPE_NOTE,
+        },
+      }, null, 2),
     };
   }
 
@@ -266,9 +290,12 @@ export async function runCli(argv, { fetchImpl = fetch, apiKey = process.env.EIN
   }
   lines.push(
     '',
+    `[Unlock 1,000 Checks ($9 One-Time, Zero Auto-Renew)](${GO_SOLO_URL})`,
+    `[$49 90d Team Pass (5 devs, 15,000 shared checks, zero auto-renew)](${GO_TEAM_URL}) | Claim key: ${KEY_CLAIM_URL}`,
+    'Hosted free tier: 2 free calls/day per IP, resets daily at 00:00 UTC.',
+    PASS_SCOPE_NOTE,
     `Germany 2027 E-Rechnung Guide: ${DE_ERECHNUNG_GUIDE_URL}`,
     `Browser XML Validator: ${WEB_VALIDATOR_URL}`,
-    `$9 Starter Pass (1,000 live checks / 30 days): ${CREEM_STARTER_PASS_9_URL}`,
   );
   return { exitCode: passed ? 0 : 1, output: lines.join('\n') };
 }

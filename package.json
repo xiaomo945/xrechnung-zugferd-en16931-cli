@@ -1,11 +1,20 @@
 {
   "name": "xrechnung-zugferd-en16931-cli",
-  "version": "1.0.0",
-  "description": "Zero-dependency CLI to validate German XRechnung 3.0, ZUGFeRD & EN 16931 XML invoices (BR-CO-09, BR-CO-15, BR-DE-6, BT-10) with optional remote KoSIT/EN 16931 check.",
+  "version": "1.0.1",
+  "description": "Zero-dependency CLI to validate German XRechnung 3.0, ZUGFeRD & EN 16931 XML invoices (BR-CO-09, BR-CO-15, BR-DE-6, BT-10) with optional remote EN 16931 check.",
   "type": "module",
   "bin": {
     "xrechnung-check": "./cli.mjs"
   },
+  "exports": {
+    ".": "./cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "author": "tryouraitools.com",
   "scripts": {
     "test": "node --test tests/cli.test.mjs"
   },
@@ -13,7 +22,7 @@
     "type": "git",
     "url": "https://github.com/xiaomo945/xrechnung-zugferd-en16931-cli.git"
   },
-  "homepage": "https://einvoice-api.tryouraitools.com/de-erechnung-2027/?utm_source=github&utm_campaign=de2027",
+  "homepage": "https://einvoice-api.tryouraitools.com/de-erechnung-2027/?utm_source=npm&utm_campaign=de2027",
   "keywords": [
     "xrechnung",
     "zugferd",

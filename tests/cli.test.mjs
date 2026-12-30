@@ -58,14 +58,19 @@ test('validateXmlRemote calls einvoice-api.tryouraitools.com and surfaces $9 Sta
   });
   assert.equal(quotaRes.ok, false);
   assert.equal(quotaRes.quotaExceeded, true);
-  assert.match(quotaRes.message, /prod_2yrRHr0OZdowtBmDmryynL/);
+  assert.match(quotaRes.message, /einvoice-api\.tryouraitools\.com\/go\/solo\?tool=xrechnung-cli/);
+  assert.match(quotaRes.message, /2 free calls\/day per IP/);
+  assert.match(quotaRes.message, /00:00 UTC/);
+  assert.match(quotaRes.message, /excludes eu-trade-api\.tryouraitools\.com/);
 });
 
-test('runCli prints de-erechnung-2027 UTM and $9 Pass link', async () => {
+test('runCli prints de-erechnung-2027 UTM, clickable /go/solo & /go/team links, and scope', async () => {
   const res = await runCli([path.join(root, 'fixtures/sample-xrechnung.xml')]);
   assert.equal(res.exitCode, 0);
   assert.match(res.output, /de-erechnung-2027/);
-  assert.match(res.output, /prod_2yrRHr0OZdowtBmDmryynL/);
+  assert.match(res.output, /\[Unlock 1,000 Checks \(\$9 One-Time, Zero Auto-Renew\)\]\(https:\/\/einvoice-api\.tryouraitools\.com\/go\/solo\?tool=xrechnung-cli\)/);
+  assert.match(res.output, /einvoice-api\.tryouraitools\.com\/go\/team\?tool=xrechnung-cli/);
+  assert.match(res.output, /excludes eu-trade-api\.tryouraitools\.com/);
 });
 
 test('strict Track B compliance across all repo files', () => {
@@ -74,7 +79,8 @@ test('strict Track B compliance across all repo files', () => {
     new RegExp(['g', 'mail'].join('') + '\\.com', 'i'),
     new RegExp(['per', 'manent'].join('') + '|' + ['life', 'time'].join('') + '|' + ['for', 'ever'].join('') + '|' + ['per', 'petual'].join(''), 'i'),
     new RegExp(['u', 'sdt'].join('') + '|' + ['trc', '20'].join('') + '|' + ['erc', '20'].join(''), 'i'),
-    /\u2014/,
+    new RegExp(['prod_7O6', 'F'].join('') + '|' + ['49/', 'mo'].join('') + '|\\b' + ['3/', 'day'].join('') + '\\b', 'i'),
+    /\u2014|\u2013/,
   ];
   for (const rel of ['package.json', 'cli.mjs', 'README.md', 'tests/cli.test.mjs']) {
     const raw = fs.readFileSync(path.join(root, rel), 'utf8');
